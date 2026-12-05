@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T20:05:10+05:45",
+  "title": "Design System: DriveEase",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Route Blue",
+        "canonical": "#1762d3",
+        "tonalRamp": ["#08285c", "#0c3979", "#1150a7", "#1762d3", "#4282e2", "#75a4ed", "#b2cdf5", "#eaf2ff"]
+      },
+      "primary-hover": {
+        "role": "secondary",
+        "displayName": "Fleet Navy",
+        "canonical": "#112d53",
+        "tonalRamp": ["#071322", "#0b1f3a", "#112d53", "#25436a", "#496488", "#7d91aa", "#b9c5d3", "#e7edf4"]
+      },
+      "navy-deep": {
+        "role": "secondary",
+        "displayName": "Deep Road Navy",
+        "canonical": "#0b1f3a",
+        "tonalRamp": ["#050d19", "#0b1f3a", "#163152", "#2c4664", "#526983", "#8799ad", "#bdc8d4", "#e9edf2"]
+      },
+      "blue-bright": {
+        "role": "secondary",
+        "displayName": "Clear Blue",
+        "canonical": "#2475e8",
+        "tonalRamp": ["#0b2f6d", "#104691", "#185eb8", "#2475e8", "#5591ed", "#87aff3", "#bfd5fa", "#edf4ff"]
+      },
+      "blue-pale": {
+        "role": "neutral",
+        "displayName": "Pale Blue",
+        "canonical": "#eaf2ff",
+        "tonalRamp": ["#142c4f", "#24456f", "#426590", "#7090b4", "#a4bad7", "#cad9ed", "#e0eaf7", "#eaf2ff"]
+      },
+      "neutral-bg": {
+        "role": "neutral",
+        "displayName": "Cool Paper",
+        "canonical": "#fbfcfe",
+        "tonalRamp": ["#1a2636", "#384659", "#65748a", "#98a4b4", "#c5cdd7", "#e0e5eb", "#f0f3f7", "#fbfcfe"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1c2736", "#3b4a5e", "#6c7b8f", "#9eabb9", "#cbd2dc", "#e3e7ed", "#f3f5f8", "#ffffff"]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17243a",
+        "tonalRamp": ["#080e18", "#17243a", "#2a3c58", "#4c5d74", "#77869b", "#aab5c3", "#d0d7df", "#eef1f5"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#64748b",
+        "tonalRamp": ["#17202d", "#303d50", "#4b5c73", "#64748b", "#8491a3", "#aab4c1", "#d0d6df", "#f0f2f5"]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "canonical": "#e2e8f0",
+        "tonalRamp": ["#202e40", "#3e4d60", "#68778a", "#9aa6b5", "#c0cad6", "#d4dce6", "#e2e8f0", "#f4f6f9"]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Soft Green",
+        "canonical": "#e2f2eb",
+        "tonalRamp": ["#163d2d", "#286044", "#3e805f", "#65a180", "#93bda5", "#c0daca", "#d8eadf", "#e2f2eb"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Muted Red",
+        "canonical": "#a13838",
+        "tonalRamp": ["#361313", "#5b1e1e", "#7e2b2b", "#a13838", "#bd5a58", "#d88b87", "#ebbbb5", "#fae5e2"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Road headlines",
+        "purpose": "Large customer-facing page headlines."
+      },
+      "body": {
+        "displayName": "System body",
+        "purpose": "Readable customer and operations copy."
+      },
+      "title": {
+        "displayName": "Task title",
+        "purpose": "Vehicle names, panel titles, and compact headings."
+      },
+      "label": {
+        "displayName": "Functional label",
+        "purpose": "Form labels, navigation, and status text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lifted-surface",
+        "value": "0 16px 42px rgba(17, 45, 83, .09)",
+        "purpose": "Separate the trip search and booking panels from the page."
+      },
+      {
+        "name": "compact-lift",
+        "value": "0 8px 24px rgba(17, 45, 83, .08)",
+        "purpose": "Give vehicle cards a subtle hover lift."
+      }
+    ],
+    "motion": [
+      {
+        "name": "soft-interaction",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Lift vehicle cards and reveal small image-scale changes."
+      }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "1199px" },
+      { "name": "tablet", "value": "991px" },
+      { "name": "mobile", "value": "767px" },
+      { "name": "small", "value": "480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Use for the action that moves the reservation or admin task forward.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Search vehicles <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--blue,#1762d3);border-radius:9px;background:var(--blue,#1762d3);color:#fff;font:650 14px/1.2 \"Segoe UI\",Arial,sans-serif;transition:background .2s,border-color .2s,transform .2s}.ds-button-primary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.ds-button-primary:hover{transform:translateY(-1px);border-color:var(--navy,#112d53);background:var(--navy,#112d53)}.ds-button-primary:focus-visible{outline:3px solid rgba(23,98,211,.25);outline-offset:2px}.ds-button-primary:active{transform:translateY(0)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Use for secondary navigation or reversible actions.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\">View details</button>",
+      "css": ".ds-button-outline{min-height:40px;padding:9px 14px;border:1px solid #b6c4d6;border-radius:9px;background:#fff;color:var(--navy,#112d53);font:650 13px/1.2 \"Segoe UI\",Arial,sans-serif;transition:background .2s,color .2s}.ds-button-outline:hover,.ds-button-outline:active{background:var(--navy,#112d53);color:#fff}.ds-button-outline:focus-visible{outline:3px solid rgba(23,98,211,.25);outline-offset:2px}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled, 44px-high white field with a blue focus treatment.",
+      "html": "<label class=\"ds-search-field\"><span>Pick-up location</span><input type=\"text\" placeholder=\"City or airport\"></label>",
+      "css": ".ds-search-field{display:grid;gap:6px;color:#3d4d64;font:650 12px/1.3 \"Segoe UI\",Arial,sans-serif}.ds-search-field input{min-height:44px;padding:10px 12px;border:1px solid #d7e0eb;border-radius:8px;background:#fff;color:#17243a;font:400 14px/1.4 \"Segoe UI\",Arial,sans-serif}.ds-search-field input::placeholder{color:#64748b}.ds-search-field input:focus{border-color:#1762d3;outline:3px solid rgba(23,98,211,.14)}"
+    },
+    {
+      "name": "Vehicle Card",
+      "kind": "card",
+      "refersTo": "vehicle-card",
+      "description": "Photo-led fleet entry with vehicle facts and daily rate.",
+      "html": "<article class=\"ds-vehicle-card\"><div class=\"ds-vehicle-image\" role=\"img\" aria-label=\"Vehicle photograph\"></div><p>Cars · 2024</p><h3>Summit Touring</h3><div class=\"ds-vehicle-facts\">5 seats · Automatic · Petrol</div><strong>NPR 6,200 <small>per day</small></strong></article>",
+      "css": ".ds-vehicle-card{overflow:hidden;border:1px solid #e3e9f0;border-radius:12px;background:#fff;color:#17243a;font-family:\"Segoe UI\",Arial,sans-serif}.ds-vehicle-image{height:150px;background:#e8edf3}.ds-vehicle-card p{margin:15px 16px 4px;color:#64748b;font-size:12px}.ds-vehicle-card h3{margin:0 16px 8px;color:#0b1f3a;font-size:18px}.ds-vehicle-facts{margin:0 16px 12px;color:#64748b;font-size:11px}.ds-vehicle-card>strong{display:block;margin:0 16px 16px;color:#112d53;font-size:15px}.ds-vehicle-card small{color:#64748b;font-size:11px;font-weight:400}"
+    },
+    {
+      "name": "Selected Filter",
+      "kind": "chip",
+      "refersTo": "filter-selected",
+      "description": "Shows a selected search mode without competing with the primary action.",
+      "html": "<span class=\"ds-filter-selected\">Self-drive</span>",
+      "css": ".ds-filter-selected{display:inline-flex;align-items:center;min-height:32px;padding:6px 11px;border:1px solid #1762d3;border-radius:999px;background:#eaf2ff;color:#112d53;font:650 12px/1.2 \"Segoe UI\",Arial,sans-serif}.ds-filter-selected:focus-visible{outline:3px solid rgba(23,98,211,.2);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The clear road atlas",
+    "overview": "DriveEase treats a rental decision like planning a route: the next useful choice is always visible, the details stay legible, and the customer can tell what happens next. The interface pairs a light, paper-like ground with deep navy structure and a consistent blue action color. Vehicle photography supplies the sense of travel; controls and pricing remain plain, calm, and easy to compare.",
+    "keyCharacteristics": [
+      "Clear search-first hierarchy; the task is more prominent than decoration.",
+      "Light surfaces, navy structure, and blue actions.",
+      "Vehicle images are large and crop deliberately; specifications and costs remain text."
+    ],
+    "rules": [
+      {
+        "name": "The Price Clarity Rule",
+        "body": "Keep rental subtotal and refundable deposit distinct; never make the deposit look like a recurring rate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Shadow Rule",
+        "body": "A resting card is defined by a border first; reserve the stronger lift for interaction or task focus.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep rental rates, refundable deposits, and chauffeur fees separately labelled.",
+      "Do keep the mobile date, passenger, and booking controls usable without horizontal scrolling.",
+      "Do use real, licensed vehicle images and label seeded fleet data as illustrative.",
+      "Do preserve a visible keyboard focus state on every interactive control."
+    ],
+    "donts": [
+      "Don't claim that a payment was processed; DriveEase stores staff-entered payment records only.",
+      "Don't make unverified reviews, customers, or fleet availability appear real.",
+      "Don't use gradients, glass effects, or decorative glow as substitutes for vehicle imagery or task clarity."
+    ]
+  }
+}

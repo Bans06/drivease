@@ -1,0 +1,42 @@
+@extends('layouts.app')
+@section('title', $vehicle->name)
+@section('content')
+<section class="section-shell vehicle-detail-section"><div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><i class="bi bi-chevron-right"></i><a href="{{ route('vehicles.index') }}">Vehicles</a><i class="bi bi-chevron-right"></i><span>{{ $vehicle->name }}</span></nav>
+    <div class="vehicle-detail-grid">
+        <div class="vehicle-detail-main">
+            <div class="detail-photo"><img src="{{ $vehicle->image_url ?: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=85' }}" alt="{{ $vehicle->name }}"></div>
+            @if($vehicle->images->isNotEmpty())<div class="detail-thumbnails">@foreach($vehicle->images as $image)<img src="{{ $image->image_url }}" alt="{{ $image->caption ?: $vehicle->name }}" loading="lazy">@endforeach</div>@endif
+            <div class="detail-heading"><div><h1>{{ $vehicle->name }}</h1><p class="detail-category-line">{{ $vehicle->category->name }} · {{ $vehicle->year ?: 'DriveEase fleet' }} · {{ $vehicle->location?->name ?: 'Location arranged with the rental team' }} · Hosted by {{ $vehicle->owner_name }}</p></div><div class="detail-rating"><i class="bi bi-star-fill"></i><strong>{{ $vehicle->reviews->avg('rating') ? number_format($vehicle->reviews->avg('rating'), 1) : 'New' }}</strong><span>{{ $vehicle->reviews->count() }} reviews</span></div></div>
+            <div class="spec-grid"><div><i class="bi bi-people"></i><span>{{ $vehicle->seats }} seats</span></div><div><i class="bi bi-gear"></i><span>{{ $vehicle->transmission }}</span></div><div><i class="bi bi-fuel-pump"></i><span>{{ $vehicle->fuel }}</span></div><div><i class="bi bi-speedometer2"></i><span>{{ number_format($vehicle->included_km_per_day) }} km/day included</span></div><div><i class="bi bi-person-check"></i><span>{{ $vehicle->self_drive ? 'Self-drive available' : 'Chauffeur only' }}</span></div><div><i class="bi bi-shield-check"></i><span>Deposit NPR {{ number_format($vehicle->deposit) }}</span></div></div>
+            <div class="detail-copy"><h2>About this vehicle</h2><p>{{ $vehicle->description }}</p><div class="detail-notes"><div><i class="bi bi-person-badge"></i><section><strong>Travel your way</strong><p>@if($vehicle->chauffeur_available)A chauffeur is available for NPR {{ number_format($vehicle->chauffeur_daily_fee) }} per day.@else This vehicle is offered for self-drive rentals.@endif</p></section></div><div><i class="bi bi-signpost-2"></i><section><strong>Included in your trip</strong><p>{{ number_format($vehicle->included_km_per_day) }} km per rental day; extra distance is NPR {{ number_format($vehicle->extra_km_rate) }} per km.</p></section></div></div></div>
+            <div class="detail-copy"><h2>Rental terms</h2><p>{{ $rentalSettings['rental_terms'] ?? 'Booking requests are confirmed by the DriveEase team. The refundable deposit is shown separately from your rental estimate. Payment is recorded manually; no online payment is taken on this site.' }}</p><p class="terms-note">Confirmed bookings can be cancelled up to {{ $rentalSettings['cancellation_hours'] ?? config('rental.cancellation_hours') }} hours before pick-up. Contact the rental team for requests inside this window.</p></div>
+            <div class="detail-copy"><h2>Guest reviews <span class="review-count">{{ $vehicle->reviews->count() }}</span></h2>@forelse($vehicle->reviews as $review)<blockquote class="review-quote"><div class="stars" aria-label="{{ $review->rating }} out of 5 stars">@for($i=0;$i<$review->rating;$i++)<i class="bi bi-star-fill"></i>@endfor</div><p>{{ $review->body ?: 'A smooth trip from start to finish.' }}</p><footer>{{ $review->user->name }} · {{ $review->created_at->format('M Y') }}</footer></blockquote>@empty<p class="text-secondary">No approved reviews yet. Your trip could be the first.</p>@endforelse</div>
+        </div>
+        <aside class="booking-card">
+            <div class="booking-price"><strong>{{ number_format($vehicle->daily_rate) }} <small>NPR</small></strong><span>per day</span></div>
+            <p class="demo-data-note"><i class="bi bi-info-circle"></i> Demo vehicle details and rates are illustrative sample data.</p>
+            @auth
+                @if(auth()->user()->role === 'customer')
+                <form action="{{ route('bookings.store', $vehicle) }}" method="POST" id="booking-form" data-daily-rate="{{ $vehicle->daily_rate }}" data-driver-rate="{{ $vehicle->chauffeur_daily_fee }}" data-deposit="{{ $vehicle->deposit }}">
+                    @csrf
+                    <div class="mb-3"><label class="form-label" for="booking-start">Pick-up date & time</label><input class="form-control" type="datetime-local" name="starts_at" id="booking-start" required min="{{ now()->addHour()->format('Y-m-d\TH:i') }}" value="{{ old('starts_at', request('starts_at')) }}"></div>
+                    <div class="mb-3"><label class="form-label" for="booking-end">Return date & time</label><input class="form-control" type="datetime-local" name="ends_at" id="booking-end" required value="{{ old('ends_at', request('ends_at')) }}"></div>
+                    <div class="row g-2 mb-3"><div class="col"><label class="form-label" for="booking-pickup">Pick-up</label><input class="form-control" name="pickup_location" id="booking-pickup" required maxlength="160" placeholder="Location" value="{{ old('pickup_location', request('pickup', $vehicle->location?->name)) }}"></div><div class="col"><label class="form-label" for="booking-dropoff">Drop-off</label><input class="form-control" name="dropoff_location" id="booking-dropoff" required maxlength="160" placeholder="Location" value="{{ old('dropoff_location', request('dropoff', $vehicle->location?->name)) }}"></div></div>
+                    <div class="mb-3"><label class="form-label" for="booking-passengers">Passengers</label><select class="form-select" name="passengers" id="booking-passengers" required>@for($i=1;$i<=$vehicle->seats;$i++)<option value="{{ $i }}" @selected(old('passengers', 1) == $i)>{{ $i }} {{ $i === 1 ? 'passenger' : 'passengers' }}</option>@endfor</select></div>
+                    @if($vehicle->chauffeur_available)<label class="driver-toggle"><input type="checkbox" name="with_driver" value="1" id="with-driver" @checked(old('with_driver'))><span><strong>Add a chauffeur</strong><small>+ NPR {{ number_format($vehicle->chauffeur_daily_fee) }} / rental day</small></span></label>@elseif(!$vehicle->self_drive)<input type="hidden" name="with_driver" value="1"><p class="small text-secondary">Chauffeur required for this vehicle.</p>@endif
+                    <div class="estimate-box"><div><span>Rental estimate</span><strong id="estimate-subtotal">Choose dates</strong></div><div><span>Refundable deposit</span><strong>NPR {{ number_format($vehicle->deposit) }}</strong></div><div class="estimate-total"><span>Estimated total</span><strong id="estimate-total">Choose dates</strong></div><p>Final total is confirmed by staff. Estimate excludes any manually recorded payment fees.</p></div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Request this vehicle <i class="bi bi-arrow-right ms-1"></i></button>
+                    <p class="booking-note"><i class="bi bi-info-circle"></i> No charge now. The team will confirm availability.</p>
+                </form>
+                @else
+                    <p class="booking-signin-copy">Vehicle reservations are available to customer accounts. Use your role-specific dashboard to manage work.</p>
+                @endif
+            @else
+                <p class="booking-signin-copy">Sign in to choose dates and request this vehicle.</p><a class="btn btn-primary btn-lg w-100" href="{{ route('login', ['redirect' => url()->current()]) }}">Log in to book</a><a class="btn btn-outline-primary w-100 mt-2" href="{{ route('register') }}">Create an account</a>
+            @endauth
+        </aside>
+    </div>
+    @if($recommendations->isNotEmpty())<div class="related-vehicles"><div class="section-heading"><div><h2>More in {{ $vehicle->category->name }}.</h2><p class="section-subtitle">Keep exploring.</p></div></div><div class="row g-4">@foreach($recommendations as $recommended)<div class="col-md-6 col-lg-4"><x-vehicle-card :vehicle="$recommended" /></div>@endforeach</div></div>@endif
+</div></section>
+@endsection

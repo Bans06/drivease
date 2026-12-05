@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Invoice {{ $invoice->invoice_number }}</title><style>
+body{font-family:DejaVu Sans,sans-serif;color:#14243d;margin:42px;font-size:12px}h1{font-size:30px;margin:0 0 8px}h2{font-size:15px;margin-top:30px}.muted{color:#65738a}.top{display:flex;justify-content:space-between;border-bottom:2px solid #163b72;padding-bottom:22px}.brand{font-size:18px;font-weight:bold;color:#163b72}.meta{text-align:right}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:10px 8px;border-bottom:1px solid #dfe5ec;text-align:left}th{background:#f0f4f9}.amount{text-align:right}.total{font-weight:bold;font-size:15px}.note{margin-top:30px;background:#f0f4f9;padding:14px}
+</style></head>
+<body>
+<div class="top"><div><div class="brand">DRIVEEASE</div><p class="muted">Vehicle rental reservation</p></div><div class="meta"><h1>Invoice</h1><div>{{ $invoice->invoice_number }}</div><div class="muted">Issued {{ $invoice->issued_at->format('M j, Y') }}</div></div></div>
+<h2>Bill to</h2><p>{{ $booking->user->name }}<br>{{ $booking->user->email }}</p>
+<h2>Trip details</h2><p>{{ $booking->vehicle->name }} · {{ $booking->starts_at->format('M j, Y g:i A') }} – {{ $booking->ends_at->format('M j, Y g:i A') }}<br>Pick-up: {{ $booking->pickup_location }} · Return: {{ $booking->dropoff_location }}<br>Booking reference: {{ $booking->booking_number }}</p>
+<table><thead><tr><th>Description</th><th>Quantity</th><th class="amount">Amount (NPR)</th></tr></thead><tbody><tr><td>Vehicle rental ({{ $booking->rental_days }} day(s))</td><td>{{ $booking->rental_days }}</td><td class="amount">{{ number_format($booking->vehicle_rate, 2) }}</td></tr>@if($booking->driver_fee > 0)<tr><td>Chauffeur service</td><td>1</td><td class="amount">{{ number_format($booking->driver_fee, 2) }}</td></tr>@endif<tr><td>Rental estimate</td><td></td><td class="amount">{{ number_format($booking->total_price, 2) }}</td></tr><tr><td>Refundable deposit</td><td></td><td class="amount">{{ number_format($booking->deposit, 2) }}</td></tr><tr class="total"><td>Estimated amount including deposit</td><td></td><td class="amount">{{ number_format($booking->total_price + $booking->deposit, 2) }}</td></tr></tbody></table>
+<div class="note"><strong>Payment status: {{ ucfirst($booking->payment_status) }}.</strong> This invoice is a booking estimate, not proof of payment. Payments are recorded manually by DriveEase staff; no online payment was processed.</div>
+</body></html>

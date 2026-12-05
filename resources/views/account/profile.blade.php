@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'Profile')
+@section('content')
+<section class="section-shell profile-section"><div class="container narrow-container"><nav class="breadcrumbs"><a href="{{ route('account.dashboard') }}">My account</a><i class="bi bi-chevron-right"></i><span>Profile</span></nav><h1>Your profile</h1><p>Keep your contact details up to date for booking confirmations.</p><form method="POST" action="{{ route('account.profile.update') }}" class="profile-form">@csrf @method('PUT')<div class="mb-3"><label class="form-label" for="name">Name</label><input class="form-control" id="name" name="name" required value="{{ old('name', $user->name) }}"></div><div class="mb-3"><label class="form-label" for="email">Email address</label><input class="form-control" type="email" id="email" name="email" required value="{{ old('email', $user->email) }}"></div><div class="mb-4"><label class="form-label" for="phone">Phone number</label><input class="form-control" type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}"></div><button class="btn btn-primary" type="submit">Save changes</button></form></div></section>
+@endsection

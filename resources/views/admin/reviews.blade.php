@@ -1,0 +1,6 @@
+@extends('layouts.admin')
+@section('title', 'Reviews')
+@section('content')
+<div class="admin-page-heading"><div><h1>Reviews</h1><p>Approve reviews before they appear on public vehicle pages.</p></div></div>
+<div class="admin-panel"><div class="table-responsive"><table class="table admin-table align-middle"><thead><tr><th>Vehicle</th><th>Customer</th><th>Review</th><th>Rating</th><th>Visibility</th></tr></thead><tbody>@forelse($reviews as $review)<tr><td>{{ $review->vehicle->name }}</td><td>{{ $review->user->name }}</td><td>{{ $review->body ?: 'No written comment.' }}</td><td>{{ $review->rating }} / 5</td><td><form method="POST" action="{{ route('admin.reviews.update', $review) }}" class="review-moderation">@csrf @method('PATCH')<select class="form-select form-select-sm" name="is_approved"><option value="0" @selected(!$review->is_approved)>Pending</option><option value="1" @selected($review->is_approved)>Approved</option></select><button class="btn btn-sm btn-primary">Save</button></form></td></tr>@empty<tr><td colspan="5" class="empty-table">No customer reviews have been submitted.</td></tr>@endforelse</tbody></table></div><div class="admin-pagination">{{ $reviews->links() }}</div></div>
+@endsection

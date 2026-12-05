@@ -1,0 +1,6 @@
+@extends('layouts.admin')
+@section('title', 'Fleet')
+@section('content')
+<div class="admin-page-heading"><div><h1>Fleet</h1><p>Add, update, and maintain vehicle listings.</p></div><a class="btn btn-primary" href="{{ route('admin.vehicles.create') }}"><i class="bi bi-plus-lg me-1"></i> Add vehicle</a></div>
+<section class="admin-panel"><div class="table-responsive"><table class="table admin-table align-middle"><thead><tr><th>Vehicle</th><th>Type</th><th>Daily rate</th><th>Seats</th><th>Availability</th><th></th></tr></thead><tbody>@forelse($vehicles as $vehicle)<tr><td><div class="admin-vehicle-cell"><img src="{{ $vehicle->image_url }}" alt=""><div><strong>{{ $vehicle->name }}</strong><small>{{ $vehicle->make }} {{ $vehicle->model }}</small></div></div></td><td>{{ $vehicle->category->name }}</td><td>NPR {{ number_format($vehicle->daily_rate) }}</td><td>{{ $vehicle->seats }}</td><td><span class="status-pill status-{{ $vehicle->status }}">{{ ucfirst($vehicle->status) }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.vehicles.edit', $vehicle) }}">Edit</a></td></tr>@empty<tr><td colspan="6" class="empty-table">No vehicles are in the fleet yet.</td></tr>@endforelse</tbody></table></div><div class="admin-pagination">{{ $vehicles->links() }}</div></section>
+@endsection
