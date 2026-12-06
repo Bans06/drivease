@@ -1,13 +1,14 @@
 <?php
 
-use App\Http\Controllers\AccountController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BookingController;
-use App\Http\Controllers\DriverController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\VehicleController;
-use Illuminate\Support\Facades\Route;
+use App\\Http\\Controllers\\AccountController;
+use App\\Http\\Controllers\\AdminController;
+use App\\Http\\Controllers\\AuthController;
+use App\\Http\\Controllers\\BookingController;
+use App\\Http\\Controllers\\DriverController;
+use App\\Http\\Controllers\\HomeController;
+use App\\Http\\Controllers\\KhaltiPaymentController;
+use App\\Http\\Controllers\\VehicleController;
+use Illuminate\\Support\\Facades\\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
@@ -24,6 +25,12 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Khalti redirects the customer back to this URL. The pidx is matched to a
+// server-created payment record and verified with Khalti's lookup API.
+Route::get('/payments/khalti/callback', [KhaltiPaymentController::class, 'callback'])
+    ->middleware('auth')
+    ->name('payments.khalti.callback');
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::get('/bookings/{booking}/confirmation', [BookingController::class, 'confirmation'])->name('bookings.confirmation');
@@ -37,6 +44,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/vehicles/{vehicle}/bookings', [BookingController::class, 'store'])->name('bookings.store');
         Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::post('/bookings/{booking}/review', [AccountController::class, 'review'])->name('bookings.review');
+        Route::post('/bookings/{booking}/payments/khalti', [KhaltiPaymentController::class, 'initiate'])
+            ->name('payments.khalti.initiate');
     });
 });
 
