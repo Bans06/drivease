@@ -14,7 +14,7 @@
                 $verifiedPayments = (float) $booking->payments->where('status', 'verified')->sum('amount');
                 $amountDue = max(0, round((float) $booking->total_price + (float) $booking->deposit - $verifiedPayments, 2));
             @endphp
-            @if($booking->payment_status !== 'paid' && in_array($booking->status, ['pending', 'confirmed'], true) && $amountDue >= 10)
+            @if($booking->payment_status !== 'paid' && in_array($booking->status, ['pending', 'confirmed'], true) && $amountDue > 0)
                 <div class="mt-3 p-3 border rounded">
                     <p class="mb-2"><strong>Amount due: NPR {{ number_format($amountDue, 2) }}</strong></p>
                     <p class="small text-muted">Pay securely through Khalti. Your payment status changes only after DriveEase verifies the transaction with Khalti.</p>
