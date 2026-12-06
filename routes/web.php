@@ -28,6 +28,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // Khalti redirects the customer back to this URL. The pidx is matched to a
 // server-created payment record and verified with Khalti's lookup API.
 Route::get('/payments/khalti/callback', [KhaltiPaymentController::class, 'callback'])
+    ->middleware('auth')
     ->name('payments.khalti.callback');
 
 Route::middleware('auth')->group(function (): void {
