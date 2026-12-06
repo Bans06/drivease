@@ -1,13 +1,16 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\BelongsTo;
 
 class Payment extends Model
 {
-    protected $fillable = ['booking_id', 'recorded_by', 'amount', 'method', 'status', 'reference', 'paid_at', 'notes'];
+    protected $fillable = [
+        'booking_id', 'recorded_by', 'amount', 'method', 'status', 'reference',
+        'paid_at', 'notes', 'pidx', 'gateway_payment_url', 'gateway_status',
+    ];
 
     protected function casts(): array
     {
