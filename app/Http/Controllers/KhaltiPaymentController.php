@@ -35,6 +35,19 @@ class KhaltiPaymentController extends Controller
             return back()->withErrors(['payment' => 'Khalti is not configured. Add your sandbox secret key to .env first.']);
         }
 
+        $existing = $booking->payments()
+            ->where('method', 'khalti')
+            ->where('status', 'pending')
+            ->whereNotNull('pidx')
+            ->whereNotNull('gateway_payment_url')
+            ->where('created_at', '>=', now()->subMinutes(55))
+            ->latest()
+            ->first();
+
+        if ($existing) {
+            return redirect()->away($existing->gateway_payment_url);
+        }
+
         $payment = $booking->payments()->create([
             'amount' => $due,
             'method' => 'khalti',
@@ -51,7 +64,6 @@ class KhaltiPaymentController extends Controller
             'customer_info' => [
                 'name' => $booking->user->name,
                 'email' => $booking->user->email,
-                'phone' => $booking->user->phone ?: '9800000000',
             ],
         ];
 
@@ -93,7 +105,7 @@ class KhaltiPaymentController extends Controller
         $secret = config('services.khalti.secret_key');
         $base = rtrim((string) config('services.khalti.base_url'), '/');
         if (! $secret || ! $base) {
-            return back()->with('payment_status', 'Khalti verification is not configured. No payment status was changed.');
+            return redirect()->route('bookings.show', $booking)->with('payment_status', 'Khalti verification is not configured. No payment status was changed.');
         }
 
         try {
@@ -104,7 +116,7 @@ class KhaltiPaymentController extends Controller
 
             if (! $response->successful()) {
                 report(new \RuntimeException('Khalti lookup failed: '.$response->body()));
-                return back()->with('payment_status', 'Khalti could not verify this payment yet. Your booking remains unpaid until verification succeeds.');
+                return redirect()->route('bookings.show', $booking)->with('payment_status', 'Khalti could not verify this payment yet. Your booking remains unpaid until verification succeeds.');
             }
 
             $result = $response->json();
@@ -113,8 +125,10 @@ class KhaltiPaymentController extends Controller
 
             if (($result['pidx'] ?? null) !== $pidx || (int) ($result['total_amount'] ?? -1) !== $expectedPaisa) {
                 $payment->update(['gateway_status' => 'verification_mismatch']);
-                return back()->with('payment_status', 'The Khalti payment details did not match this booking. Please contact DriveEase.');
+                return redirect()->route('bookings.show', $booking)->with('payment_status', 'The Khalti payment details did not match this booking. Please contact DriveEase.');
             }
+
+            $wasAlreadyVerified = $payment->status === 'verified';
 
             DB::transaction(function () use ($payment, $result, $status): void {
                 $lockedPayment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
@@ -143,14 +157,16 @@ class KhaltiPaymentController extends Controller
 
             $payment->refresh();
             if ($payment->status === 'verified') {
-                $booking->user->notify(new BookingNotification($booking, 'Khalti payment for '.$booking->booking_number.' has been verified.'));
-                return back()->with('payment_status', 'Khalti payment verified successfully.');
+                if (! $wasAlreadyVerified) {
+                    $booking->user->notify(new BookingNotification($booking, 'Khalti payment for '.$booking->booking_number.' has been verified.'));
+                }
+                return redirect()->route('bookings.show', $booking)->with('payment_status', 'Khalti payment verified successfully.');
             }
 
-            return back()->with('payment_status', 'Khalti payment status: '.$status.'. Your booking has not been marked as paid.');
+            return redirect()->route('bookings.show', $booking)->with('payment_status', 'Khalti payment status: '.$status.'. Your booking has not been marked as paid.');
         } catch (\Throwable $exception) {
             report($exception);
-            return back()->with('payment_status', 'Payment verification could not be completed. Refresh your booking later; it remains unpaid until verified.');
+            return redirect()->route('bookings.show', $booking)->with('payment_status', 'Payment verification could not be completed. Refresh your booking later; it remains unpaid until verified.');
         }
     }
 }
