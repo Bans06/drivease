@@ -25,10 +25,6 @@ class KhaltiPaymentController extends Controller
         if ($due <= 0) {
             return back()->with('success', 'This booking is already fully paid.');
         }
-        if ($due < 10) {
-            return back()->withErrors(['payment' => 'Khalti checkout requires a minimum payment of NPR 10. Please contact DriveEase to settle the remaining balance.']);
-        }
-
         $secret = config('services.khalti.secret_key');
         $base = rtrim((string) config('services.khalti.base_url'), '/');
         if (! $secret || ! $base) {
